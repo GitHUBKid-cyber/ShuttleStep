@@ -1,0 +1,40 @@
+# Checks that the iPhone app still compiles, on one of GitHub's Mac computers, whenever the app's code changes.
+name: iPhone app build
+
+on:
+  push:
+    paths: ["ios/**", "models/**", ".github/workflows/ios-build.yml"]
+  pull_request:
+    paths: ["ios/**", "models/**", ".github/workflows/ios-build.yml"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use the newest Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Check the Xcode project matches project.yml
+        run: |
+          brew install xcodegen
+          cd ios && xcodegen generate
+          git diff --stat --exit-code -- ShuttleStep.xcodeproj || echo "::warning::ShuttleStep.xcodeproj is out of date with project.yml. Run xcodegen in ios/."
+
+      - name: Build for the iPhone Simulator
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project ios/ShuttleStep.xcodeproj \
+            -scheme ShuttleStep \
+            -destination 'generic/platform=iOS Simulator' \
+            -skipPackagePluginValidation -skipMacroValidation \
+            CODE_SIGNING_ALLOWED=NO \
+            | tee build.log | grep -E "error:|warning: .*\.swift|BUILD (SUCCEEDED|FAILED)" || true
+          grep -q "BUILD SUCCEEDED" build.log
