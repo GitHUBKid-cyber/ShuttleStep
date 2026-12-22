@@ -7,3 +7,10 @@ static/results/*
 shuttlestep.db
 secret_key.txt
 client_secret*.json
+
+# iPhone app
+ios/ShuttleStep/GoogleService-Info.plist
+ios/build/
+ios/**/xcuserdata/
+*.xcuserstate
+.DS_Store
