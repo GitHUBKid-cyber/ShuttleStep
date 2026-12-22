@@ -22,7 +22,7 @@ packages:
     from: 13.3.0
   GoogleSignIn:
     url: https://github.com/google/GoogleSignIn-iOS
-    from: 9.2.0
+    from: 10.1.0
 targets:
   ShuttleStep:
     type: application

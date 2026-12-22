@@ -25,7 +25,7 @@ jobs:
         run: |
           brew install xcodegen
           cd ios && xcodegen generate
-          git diff --stat --exit-code -- ShuttleStep.xcodeproj || echo "::warning::ShuttleStep.xcodeproj is out of date with project.yml. Run xcodegen in ios/."
+          git diff --exit-code -- ShuttleStep.xcodeproj | head -60; git diff --quiet -- ShuttleStep.xcodeproj || echo "::warning::ShuttleStep.xcodeproj is out of date with project.yml. Run xcodegen in ios/."
 
       - name: Build for the iPhone Simulator
         run: |
