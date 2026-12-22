@@ -136,11 +136,21 @@ struct ZoneBar: View {
 struct SpeedChart: View {
     let chart: ChartData
 
+    struct Point: Identifiable {
+        let id: Int
+        let time: Double
+        let speed: Double
+    }
+
+    private var points: [Point] {
+        zip(chart.times, chart.speed).enumerated().map { Point(id: $0.offset, time: $0.element.0, speed: $0.element.1) }
+    }
+
     var body: some View {
-        Chart(Array(zip(chart.times, chart.speed).enumerated()), id: \.offset) { _, point in
-            AreaMark(x: .value("Time (s)", point.0), y: .value("Speed (m/s)", point.1))
+        Chart(points) { point in
+            AreaMark(x: .value("Time (s)", point.time), y: .value("Speed (m/s)", point.speed))
                 .foregroundStyle(Theme.green.opacity(0.25))
-            LineMark(x: .value("Time (s)", point.0), y: .value("Speed (m/s)", point.1))
+            LineMark(x: .value("Time (s)", point.time), y: .value("Speed (m/s)", point.speed))
                 .foregroundStyle(Theme.green)
                 .lineStyle(StrokeStyle(lineWidth: 1.4))
         }

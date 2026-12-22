@@ -97,12 +97,4 @@ struct PoseTracker {
         }
     }
 
-    /// The upright size of a video, for lining the skeleton up with the replay.
-    static func uprightSize(of url: URL) async -> CGSize? {
-        let asset = AVURLAsset(url: url)
-        guard let track = try? await asset.loadTracks(withMediaType: .video).first,
-              let (size, transform) = try? await track.load(.naturalSize, .preferredTransform) else { return nil }
-        let rect = CGRect(origin: .zero, size: size).applying(transform)
-        return CGSize(width: abs(rect.width), height: abs(rect.height))
-    }
 }
