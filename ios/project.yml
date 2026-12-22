@@ -59,6 +59,8 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         CODE_SIGN_STYLE: Automatic
         OTHER_LDFLAGS: ["-ObjC"]
+        # MediaPipe only ships the Simulator for Apple-chip Macs.
+        EXCLUDED_ARCHS[sdk=iphonesimulator*]: x86_64
     dependencies:
       - package: MediaPipe
         product: MediaPipeTasksVision
